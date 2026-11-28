@@ -22,6 +22,7 @@ Teams often choose a confidence threshold by feel. A higher threshold reduces au
 - Service-time sensitivity at 0.75×, 1×, and 1.5×.
 - **P2 correlated-field review:** apply a subtotal + tax = total consistency rule, route the complete amount group on failure, and report extra field reviews per additional error caught.
 - **Delayed-label audit:** join corrections by stable decision ID, expose correction-window and error-observation denominators, and compute the full-truth cost regret of a threshold selected from partial labels.
+- **Reviewer behavior monitor:** interleave blinded known-bad controls, require eight controls before an advisory alert, publish pseudonymous reviewer denominators, and enforce a predeclared false-alert bound.
 
 Real OCR/VLM extraction, a hosted review console, per-field optimization, authentication, and production workflow integration are planned—not implemented.
 
@@ -52,7 +53,8 @@ flowchart TD
     D --> E[Capacity and SLA simulation]
     E --> F[Correlated-field check]
     F --> G[Delayed-label audit]
-    G --> H[Decision report]
+    G --> H[Reviewer behavior monitor]
+    H --> I[Decision report]
 ```
 
 ## P1 experiment
@@ -87,6 +89,21 @@ These are deliberately selective synthetic delays, not an estimate of real
 error discovery. The audit demonstrates how to expose label-window risk and
 fail closed when no labels are available; it does not correct selection bias.
 
+## Reviewer behavior experiment
+
+The frozen fixture interleaves 24 known-bad controls among 24 ordinary cases
+without marking control status in decision IDs. Each of three pseudonymous
+reviewers receives eight controls. One seeded rubber-stamper approves all eight;
+one non-seeded reviewer misses one; the other misses none. The monitor detects
+the seeded reviewer 1/1 with 0/2 false alerts. An alert requires at least eight
+controls, a 75% control-miss rate, and a binomial false-alert probability below
+0.05% under the declared independent 5% honest-miss assumption.
+
+This is a deterministic workflow check, not a measured reviewer-performance
+claim. Alerts are advisory only: ambiguous controls, fatigue, training gaps,
+and violated independence assumptions can all invalidate the signal. Reports
+omit individual decisions and use pseudonymous reviewer keys.
+
 ## Design choices
 
 - A global threshold is shipped first because it is easier to explain; per-field thresholds remain planned.
@@ -96,13 +113,14 @@ fail closed when no labels are available; it does not correct selection bias.
 - Synthetic fixtures make the workflow reproducible but prevent claims about real extraction accuracy.
 - Arithmetic consistency is a deterministic signal, not proof of which field is wrong; the whole group stays in human review.
 - Partial-label economics are always evaluated against eventual fixture truth so missing corrections cannot be reported as safety.
+- Reviewer monitoring is gated by minimum evidence and a declared statistical assumption; it never triggers an automatic employment or access decision.
 
 See [the method and limitations](docs/METHOD.md), [synthetic-data provenance](data/README.md), and [the rigorous feature backlog](docs/BACKLOG.md).
 
 ## Repository structure
 
 ```text
-queuecal/         calibration, economics, queue simulation, delayed-label audit, reporting
+queuecal/         calibration, economics, queue simulation, delayed-label and reviewer audits, reporting
 tests/            deterministic unit and experiment tests
 data/             synthetic-data provenance
 docs/             methods, limitations, and evidence-driven backlog

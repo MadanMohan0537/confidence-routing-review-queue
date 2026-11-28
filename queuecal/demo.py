@@ -10,6 +10,7 @@ from .economics import economic_choice, sweep
 from .queue import capacity_aware_choice, simulate_queue
 from .report import markdown_report
 from .review import review_queue
+from .reviewer_monitor import reviewer_behavior_experiment
 
 
 THRESHOLDS = [0.45, 0.55, 0.65, 0.75, 0.85, 0.90]
@@ -37,6 +38,7 @@ def run_demo() -> dict:
         )
         for day in (1, 7, 14)
     }
+    reviewer_monitor = reviewer_behavior_experiment()
     return {
         "records": len(calibrated),
         "raw_ece": expected_calibration_error(raw),
@@ -49,8 +51,10 @@ def run_demo() -> dict:
         "queue_preview": review_queue(calibrated, capacity.threshold)[:10],
         "correlated_review": correlated,
         "delayed_label_audit": delayed,
+        "reviewer_behavior_monitor": reviewer_monitor,
         "markdown": markdown_report(
-            points, baseline, capacity, sensitivity, correlated, delayed
+            points, baseline, capacity, sensitivity, correlated, delayed,
+            reviewer_monitor,
         ),
     }
 

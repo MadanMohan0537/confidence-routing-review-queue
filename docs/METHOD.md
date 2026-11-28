@@ -14,6 +14,16 @@ eventual full truth. Regret is the latter cost minus the oracle full-truth cost.
 With no visible labels the audit returns `INSUFFICIENT_LABELS` and does not
 manufacture a threshold or regret value.
 
+The reviewer behavior monitor interleaves known-bad controls whose ordinary
+decision IDs do not reveal control status. It groups only by pseudonymous
+reviewer key and reports aggregate review, control, and miss denominators. A
+reviewer is eligible for an advisory alert only after eight controls, when at
+least 75% were incorrectly approved, and when the exact binomial tail under a
+declared independent 5% honest-miss assumption is at most 0.05%. The frozen
+fixture detects one seeded rubber-stamper out of one and alerts zero of two
+non-seeded reviewers. This validates the deterministic gate, not the assumed
+miss rate or reviewer intent.
+
 Limitations:
 
 - The data, confidence scores, costs, arrivals, and reviewer times are synthetic.
@@ -25,4 +35,6 @@ Limitations:
 - A consistency failure localizes a document group, not the erroneous field. Human review remains required.
 - Error and review costs are explicit assumptions, not measured business values.
 - A feasible simulated threshold is not evidence that automation is safe in a regulated workflow.
+- Reviewer controls may be recognized, ambiguous, or non-independent; the stated false-alert probability is conditional on assumptions rather than an empirical guarantee.
+- Pseudonymous reviewer metrics can still affect people. Results omit individual decisions and must not drive automated discipline, employment, or access actions.
 

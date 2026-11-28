@@ -11,6 +11,7 @@ def markdown_report(
     sensitivity: list[dict],
     correlated: ConsistencyComparison,
     delayed: dict[str, dict],
+    reviewer_monitor: dict,
 ) -> str:
     lines = ["# QueueCal threshold report", "", "## Threshold curve", "", "| Threshold | Automation | Auto errors | Error cost | Reviewer hours | Total cost |", "|---:|---:|---:|---:|---:|---:|"]
     for point in points:
@@ -58,6 +59,27 @@ def markdown_report(
             f"{audit['errors_observed']}/{audit['error_denominator']} | "
             f"{threshold} | {regret} | {audit['status']} |"
         )
+    lines += [
+        "",
+        "## Reviewer behavior monitor",
+        "",
+        "| Reviewer key | Controls | Misses | Miss rate | Alert eligible | Advisory alert |",
+        "|---|---:|---:|---:|---|---|",
+    ]
+    for row in reviewer_monitor["reviewers"]:
+        lines.append(
+            f"| {row['reviewer_key']} | {row['control_denominator']} | "
+            f"{row['control_misses']} | {row['control_miss_rate']:.1%} | "
+            f"{row['eligible_for_alert']} | {row['advisory_alert']} |"
+        )
+    lines += [
+        "",
+        f"- Seeded rubber-stampers detected: {reviewer_monitor['detected_seeded_rubber_stampers']}/{reviewer_monitor['seeded_rubber_stampers']}",
+        f"- False alerts: {reviewer_monitor['false_alerts']}/{reviewer_monitor['non_seeded_reviewers']}",
+        f"- Control denominator: {reviewer_monitor['control_denominator']}",
+        f"- Predeclared acceptance passed: {reviewer_monitor['acceptance_passed']}",
+        "- Alerts are advisory and require human investigation; they are not employment decisions.",
+    ]
     lines += [
         "",
         "> Synthetic data and assumed costs demonstrate the decision method; they do not establish production performance.",
