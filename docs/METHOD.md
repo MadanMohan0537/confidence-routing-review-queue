@@ -24,6 +24,14 @@ fixture detects one seeded rubber-stamper out of one and alerts zero of two
 non-seeded reviewers. This validates the deterministic gate, not the assumed
 miss rate or reviewer intent.
 
+The cost uncertainty audit crosses business-owned error-cost multipliers with
+reviewer-hour costs. For each scenario it recomputes every threshold's total
+cost and relative regret against that scenario's optimum. A threshold is robust
+only if it stays within the declared 15% regret ceiling in all nine scenarios.
+The frozen broad bounds produce an empty intersection, so no recommendation is
+emitted. The minimax threshold is reported as diagnostic evidence only. A
+single-scenario test proves that a nonempty robust region is still representable.
+
 Limitations:
 
 - The data, confidence scores, costs, arrivals, and reviewer times are synthetic.
@@ -37,4 +45,7 @@ Limitations:
 - A feasible simulated threshold is not evidence that automation is safe in a regulated workflow.
 - Reviewer controls may be recognized, ambiguous, or non-independent; the stated false-alert probability is conditional on assumptions rather than an empirical guarantee.
 - Pseudonymous reviewer metrics can still affect people. Results omit individual decisions and must not drive automated discipline, employment, or access actions.
+- Cost bounds are stakeholder assumptions, not sampled confidence intervals or validated forecasts.
+- A robust threshold under chosen bounds can fail outside them; an empty region indicates decision instability, not that every candidate is unsafe.
+- The diagnostic minimax threshold must not be treated as a recommendation when the audit status is unstable.
 

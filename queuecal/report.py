@@ -12,6 +12,7 @@ def markdown_report(
     correlated: ConsistencyComparison,
     delayed: dict[str, dict],
     reviewer_monitor: dict,
+    uncertainty: dict,
 ) -> str:
     lines = ["# QueueCal threshold report", "", "## Threshold curve", "", "| Threshold | Automation | Auto errors | Error cost | Reviewer hours | Total cost |", "|---:|---:|---:|---:|---:|---:|"]
     for point in points:
@@ -79,6 +80,19 @@ def markdown_report(
         f"- Control denominator: {reviewer_monitor['control_denominator']}",
         f"- Predeclared acceptance passed: {reviewer_monitor['acceptance_passed']}",
         "- Alerts are advisory and require human investigation; they are not employment decisions.",
+    ]
+    lines += [
+        "",
+        "## Cost uncertainty bands",
+        "",
+        f"- Status: {uncertainty['status']}",
+        f"- Scenario denominator: {uncertainty['scenario_denominator']}",
+        f"- Regret tolerance: {uncertainty['regret_tolerance']:.0%}",
+        f"- Robust thresholds: {uncertainty['robust_thresholds'] or 'none'}",
+        f"- Recommended threshold: {uncertainty['recommended_threshold'] if uncertainty['recommended_threshold'] is not None else 'none while unstable'}",
+        f"- Diagnostic least-regret threshold: {uncertainty['least_regret_threshold']:.2f}",
+        f"- Its worst-case relative regret: {uncertainty['least_regret_worst_case']:.1%}",
+        "- Cost bounds are assumptions, not statistical confidence intervals.",
     ]
     lines += [
         "",

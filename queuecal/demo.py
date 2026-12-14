@@ -11,6 +11,7 @@ from .queue import capacity_aware_choice, simulate_queue
 from .report import markdown_report
 from .review import review_queue
 from .reviewer_monitor import reviewer_behavior_experiment
+from .uncertainty import cost_uncertainty_audit
 
 
 THRESHOLDS = [0.45, 0.55, 0.65, 0.75, 0.85, 0.90]
@@ -39,6 +40,12 @@ def run_demo() -> dict:
         for day in (1, 7, 14)
     }
     reviewer_monitor = reviewer_behavior_experiment()
+    uncertainty = cost_uncertainty_audit(
+        calibrated, THRESHOLDS,
+        error_cost_multipliers=(0.1, 1.0, 2.0),
+        review_hourly_costs=(15.0, 60.0, 100.0),
+        regret_tolerance=0.15,
+    )
     return {
         "records": len(calibrated),
         "raw_ece": expected_calibration_error(raw),
@@ -52,9 +59,10 @@ def run_demo() -> dict:
         "correlated_review": correlated,
         "delayed_label_audit": delayed,
         "reviewer_behavior_monitor": reviewer_monitor,
+        "cost_uncertainty": uncertainty,
         "markdown": markdown_report(
             points, baseline, capacity, sensitivity, correlated, delayed,
-            reviewer_monitor,
+            reviewer_monitor, uncertainty,
         ),
     }
 

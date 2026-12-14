@@ -23,6 +23,7 @@ Teams often choose a confidence threshold by feel. A higher threshold reduces au
 - **P2 correlated-field review:** apply a subtotal + tax = total consistency rule, route the complete amount group on failure, and report extra field reviews per additional error caught.
 - **Delayed-label audit:** join corrections by stable decision ID, expose correction-window and error-observation denominators, and compute the full-truth cost regret of a threshold selected from partial labels.
 - **Reviewer behavior monitor:** interleave blinded known-bad controls, require eight controls before an advisory alert, publish pseudonymous reviewer denominators, and enforce a predeclared false-alert bound.
+- **Cost uncertainty bands:** sweep business-owned error-cost multipliers and reviewer-hour costs, intersect thresholds within a declared regret ceiling, and withhold a recommendation when that robust region is empty.
 
 Real OCR/VLM extraction, a hosted review console, per-field optimization, authentication, and production workflow integration are planned—not implemented.
 
@@ -54,7 +55,8 @@ flowchart TD
     E --> F[Correlated-field check]
     F --> G[Delayed-label audit]
     G --> H[Reviewer behavior monitor]
-    H --> I[Decision report]
+    H --> I[Cost uncertainty bands]
+    I --> J[Decision report]
 ```
 
 ## P1 experiment
@@ -104,6 +106,20 @@ claim. Alerts are advisory only: ambiguous controls, fatigue, training gaps,
 and violated independence assumptions can all invalidate the signal. Reports
 omit individual decisions and use pseudonymous reviewer keys.
 
+## Cost uncertainty experiment
+
+The frozen audit crosses three error-cost multipliers (`0.1×`, `1×`, `2×`)
+with three reviewer-hour costs (`$15`, `$60`, `$100`) for nine scenarios. A
+threshold belongs to the robust region only when its cost is within 15% of the
+scenario optimum in every scenario. The optimum changes between `0.45` and
+`0.85`; the robust intersection is empty, so the report returns `unstable` and
+no recommended threshold. The diagnostic minimax threshold is `0.85`, but its
+81.6% worst-case regret exceeds the ceiling and is explicitly not promoted.
+
+These bounded costs are business assumptions, not statistical intervals. The
+result demonstrates honest sensitivity reporting on synthetic data; it does
+not identify the correct production costs or a safe policy.
+
 ## Design choices
 
 - A global threshold is shipped first because it is easier to explain; per-field thresholds remain planned.
@@ -114,13 +130,14 @@ omit individual decisions and use pseudonymous reviewer keys.
 - Arithmetic consistency is a deterministic signal, not proof of which field is wrong; the whole group stays in human review.
 - Partial-label economics are always evaluated against eventual fixture truth so missing corrections cannot be reported as safety.
 - Reviewer monitoring is gated by minimum evidence and a declared statistical assumption; it never triggers an automatic employment or access decision.
+- An empty robust cost region withholds a recommendation; the least-regret threshold remains diagnostic rather than a silent fallback.
 
 See [the method and limitations](docs/METHOD.md), [synthetic-data provenance](data/README.md), and [the rigorous feature backlog](docs/BACKLOG.md).
 
 ## Repository structure
 
 ```text
-queuecal/         calibration, economics, queue simulation, delayed-label and reviewer audits, reporting
+queuecal/         calibration, economics, cost uncertainty, queue simulation, delayed-label and reviewer audits, reporting
 tests/            deterministic unit and experiment tests
 data/             synthetic-data provenance
 docs/             methods, limitations, and evidence-driven backlog
